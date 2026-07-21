@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>数据面板 - 员工后台管理系统</title>
+    <link href="../static/element-ui/lib/theme-chalk/index.css" rel="stylesheet">
+    <script src="../static/js/vue.js"></script>
+    <script src="../static/element-ui/lib/index.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+        }
+        .page-title {
+            font-size: 22px;
+            font-weight: bold;
+            color: #303133;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 20px 0;
+        }
+        .stat-card .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .stat-card .stat-label {
+            font-size: 14px;
+            color: #909399;
+        }
+        .color-blue { color: #409EFF; }
+        .color-green { color: #67C23A; }
+        .color-orange { color: #E6A23C; }
+        .color-red { color: #F56C6C; }
+        .color-purple { color: #9b59b6; }
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #303133;
+            margin: 25px 0 15px 0;
+            padding-left: 10px;
+            border-left: 4px solid #409EFF;
+        }
+        .today-info {
+            text-align: right;
+            color: #909399;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div class="page-title">数据面板</div>
+    <div class="today-info">今日日期：{{ stats.today || '加载中...' }}</div>
+
+    <!-- 基础统计 -->
+    <div class="section-title">基础数据</div>
+    <el-row :gutter="20">
+        <el-col :span="8">
+            <el-card class="stat-card">
+                <i class="el-icon-user" style="font-size: 28px; color: #409EFF;"></i>
+                <div class="stat-number color-blue">{{ stats.totalEmp || 0 }}</div>
+                <div class="stat-label">员工总数</div>
+            </el-card>
+        </el-col>
+        <el-col :span="8">
+            <el-card class="stat-card">
+                <i class="el-icon-office-building" style="font-size: 28px; color: #67C23A;"></i>
+                <div class="stat-number color-green">{{ stats.totalDept || 0 }}</div>
+                <div class="stat-label">部门总数</div>
+            </el-card>
+        </el-col>
+        <el-col :span="8">
+            <el-card class="stat-card">
+                <i class="el-icon-data-line" style="font-size: 28px; color: #9b59b6;"></i>
+                <div class="stat-number color-purple">{{ stats.attendanceRate || '0%' }}</div>
+                <div class="stat-label">今日出勤率</div>
+            </el-card>
+        </el-col>
+    </el-row>
+
+    <!-- 今日签到统计 -->
+    <div class="section-title">今日签到统计</div>
+    <el-row :gutter="20">
+        <el-col :span="6">
+            <el-card class="stat-card">
+                <i class="el-icon-time" style="font-size: 24px; color: #409EFF;"></i>
+                <div class="stat-number color-blue">{{ stats.morningSigned || 0 }}</div>
+                <div class="stat-label">早签已签到</div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="stat-card">
+                <i class="el-icon-warning-outline" style="font-size: 24px; color: #F56C6C;"></i>
+                <div class="stat-number color-red">{{ stats.morningUnsigned || 0 }}</div>
+                <div class="stat-label">早签未签到</div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="stat-card">
+                <i class="el-icon-moon" style="font-size: 24px; color: #67C23A;"></i>
+                <div class="stat-number color-green">{{ stats.eveningSigned || 0 }}</div>
+                <div class="stat-label">晚签已签到</div>
+            </el-card>
+        </el-col>
+        <el-col :span="6">
+            <el-card class="stat-card">
+                <i class="el-icon-close" style="font-size: 24px; color: #E6A23C;"></i>
+                <div class="stat-number color-orange">{{ stats.eveningUnsigned || 0 }}</div>
+                <div class="stat-label">晚签未签到</div>
+            </el-card>
+        </el-col>
+    </el-row>
+
+    <!-- 汇总统计 -->
+    <div class="section-title">今日汇总</div>
+    <el-row :gutter="20">
+        <el-col :span="12">
+            <el-card class="stat-card">
+                <i class="el-icon-circle-check" style="font-size: 28px; color: #67C23A;"></i>
+                <div class="stat-number color-green">{{ stats.totalSigned || 0 }}</div>
+                <div class="stat-label">今日已签到总人次</div>
+            </el-card>
+        </el-col>
+        <el-col :span="12">
+            <el-card class="stat-card">
+                <i class="el-icon-circle-close" style="font-size: 28px; color: #F56C6C;"></i>
+                <div class="stat-number color-red">{{ stats.totalUnsigned || 0 }}</div>
+                <div class="stat-label">今日未签到总人次</div>
+            </el-card>
+        </el-col>
+    </el-row>
+</div>
+
+<script>
+    new Vue({
+        el: "#app",
+        data: {
+            stats: {}
+        },
+        created: function () {
+            this.loadStats();
+        },
+        methods: {
+            loadStats: function () {
+                var self = this;
+                var xhr = new XMLHttpRequest();
+                xhr.open('GET', '/dashboard/stats', true);
+                xhr.onreadystatechange = function () {
+                    if (xhr.readyState === 4 && xhr.status === 200) {
+                        var res = JSON.parse(xhr.responseText);
+                        if (res.code === 200) {
+                            self.stats = res.data;
+                        }
+                    }
+                };
+                xhr.send();
+            }
+        }
+    });
+</script>
+</body>
+</html>
