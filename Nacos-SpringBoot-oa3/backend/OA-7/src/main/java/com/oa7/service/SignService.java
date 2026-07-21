@@ -24,4 +24,7 @@ public interface SignService {
     //近五日签到统计图表数据（ECharts格式）
     public RESP getStatisticsChart();
 
+    //按条件分页查询员工签到记录（早签）
+    public RESP searchSignRecords(String date, Integer number, String deptName, String state, int currentPage, int pageSize);
+
 }

@@ -10,4 +10,5 @@ public interface LeaveApplyService {
     RESP getLeaveByEmpNumber(int number);
 
     int countApprovedLeaveByDate(String date);
+
 }
