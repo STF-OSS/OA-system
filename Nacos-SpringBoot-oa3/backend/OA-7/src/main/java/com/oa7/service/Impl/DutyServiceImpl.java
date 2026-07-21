@@ -4,6 +4,7 @@ import com.github.pagehelper.PageHelper;
 import com.github.pagehelper.PageInfo;
 import com.oa7.pojo.Department;
 import com.oa7.service.DutyService;
+import com.oa7.service.CacheService;
 import com.oa7.dao.DutyDao;
 import com.oa7.pojo.Duty;
 import com.oa7.util.RESP;
@@ -24,6 +25,9 @@ public class DutyServiceImpl implements DutyService {
     @Autowired
     private DutyDao dutyDao;
 
+    @Autowired
+    private CacheService cacheService;
+
     @Override
     public RESP selectByPage(int currentPage, int pageSize) {
         PageHelper.startPage(currentPage, pageSize);
@@ -36,6 +40,7 @@ public class DutyServiceImpl implements DutyService {
     public RESP addDuty(Duty duty) {
         int count = dutyDao.addDuty(duty);
         if (count > 0) {
+            cacheService.clearDutyCache();
             return RESP.ok("添加成功");
         }
         return RESP.error("添加失败");
@@ -45,6 +50,7 @@ public class DutyServiceImpl implements DutyService {
     public RESP updateDuty(Duty duty) {
         int count = dutyDao.updateDutyNameById(duty);
         if (count > 0) {
+            cacheService.clearDutyCache();
             return RESP.ok("修改成功");
         }
         return RESP.error("修改失败");

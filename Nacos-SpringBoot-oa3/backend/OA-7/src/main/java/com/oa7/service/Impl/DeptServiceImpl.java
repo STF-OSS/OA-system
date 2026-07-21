@@ -5,6 +5,7 @@ import com.github.pagehelper.PageInfo;
 import com.oa7.pojo.Department;
 import com.oa7.pojo.Emp;
 import com.oa7.service.DeptService;
+import com.oa7.service.CacheService;
 import com.oa7.dao.DeptDao;
 import com.oa7.util.RESP;
 import com.oa7.util.JediPoolUtil;
@@ -27,6 +28,9 @@ public class DeptServiceImpl implements DeptService {
     @Autowired
     private DeptDao deptDao;
 
+    @Autowired
+    private CacheService cacheService;
+
     @Override
     public RESP selectByPage(int currentPage, int pageSize) {
         PageHelper.startPage(currentPage, pageSize);
@@ -39,6 +43,7 @@ public class DeptServiceImpl implements DeptService {
     public RESP addDept(Department department) {
         int count = deptDao.addDept(department);
         if (count > 0) {
+            cacheService.clearDeptCache();
             return RESP.ok("添加成功");
         }
         return RESP.error("添加失败");
@@ -48,6 +53,7 @@ public class DeptServiceImpl implements DeptService {
     public RESP updateDept(Department department) {
         int count = deptDao.updateDeptNameById(department);
         if (count > 0) {
+            cacheService.clearDeptCache();
             return RESP.ok("修改成功");
         }
         return RESP.error("修改失败");

@@ -6,6 +6,7 @@ import com.github.pagehelper.PageInfo;
 import com.oa7.pojo.Department;
 import com.oa7.pojo.Duty;
 import com.oa7.service.EmpService;
+import com.oa7.service.CacheService;
 import com.oa7.dao.EmpDao;
 import com.oa7.pojo.Emp;
 import com.oa7.util.JediPoolUtil;
@@ -27,6 +28,9 @@ public class EmpServiceImpl implements EmpService {
 
     @Autowired
     private EmpDao empDao;
+
+    @Autowired
+    private CacheService cacheService;
 
     @Override
     public RESP selectByPage(int currentPage, int pageSize) {
@@ -76,12 +80,28 @@ public class EmpServiceImpl implements EmpService {
 
     @Override
     public List<Department> getDeptData() {
-        return empDao.getDeptData();
+        List<Department> deptList = cacheService.getDeptCache();
+        if (deptList != null && !deptList.isEmpty()) {
+            return deptList;
+        }
+        deptList = empDao.getDeptData();
+        if (deptList != null && !deptList.isEmpty()) {
+            cacheService.setDeptCache(deptList);
+        }
+        return deptList;
     }
 
     @Override
     public List<Duty> getDutyData() {
-        return empDao.getDutyData();
+        List<Duty> dutyList = cacheService.getDutyCache();
+        if (dutyList != null && !dutyList.isEmpty()) {
+            return dutyList;
+        }
+        dutyList = empDao.getDutyData();
+        if (dutyList != null && !dutyList.isEmpty()) {
+            cacheService.setDutyCache(dutyList);
+        }
+        return dutyList;
     }
 
     @Override
