@@ -18,6 +18,7 @@ public class LeaveApplyServiceImpl implements LeaveApplyService {
     @Autowired
     private LeaveApplyDao leaveApplyDao;
 
+
     private String formatDateStr(String dateStr) {
         if (dateStr == null) {
             return null;

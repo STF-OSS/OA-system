@@ -1,7 +1,9 @@
 package com.oa7.service.Impl;
 
 import com.oa7.dao.EmpDao;
+import com.oa7.pojo.Emp;
 import com.oa7.pojo.Sign;
+import java.util.stream.Collectors;
 import com.oa7.repository.SignElasticsearchRepository;
 import com.oa7.service.LeaveApplyService;
 import com.oa7.service.SignService;
@@ -10,7 +12,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-
+import org.springframework.data.domain.Sort;
+import org.springframework.data.elasticsearch.core.ElasticsearchOperations;
+import org.springframework.data.elasticsearch.core.SearchHits;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQuery;
+import org.springframework.data.elasticsearch.core.query.NativeSearchQueryBuilder;
+import static org.elasticsearch.index.query.QueryBuilders.*;
+import org.elasticsearch.index.query.BoolQueryBuilder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -34,6 +42,9 @@ public class SignServiceElasticsearchImpl implements SignService {
 
     @Autowired
     private LeaveApplyService leaveApplyService;
+
+    @Autowired
+    private ElasticsearchOperations elasticsearchOperations;
 
     @Override
     public RESP getDailyStatistics(int currentPage, int pageSize) {
@@ -223,5 +234,90 @@ public class SignServiceElasticsearchImpl implements SignService {
         }
 
         return null;
+    }
+
+    @Override
+    public RESP searchSignRecords(String date, Integer number, String deptName, String state, int currentPage, int pageSize) {
+        NativeSearchQueryBuilder queryBuilder = new NativeSearchQueryBuilder();
+
+        BoolQueryBuilder boolQuery = new BoolQueryBuilder();
+        
+        boolQuery.must(termQuery("type", SIGN_TYPE_MORNING));
+
+        if (isNotBlank(date)) {
+            boolQuery.must(termQuery("dateOnly", date.trim()));
+        }
+
+        if (number != null) {
+            boolQuery.must(termQuery("number", number));
+        }
+
+        if (isNotBlank(state)) {
+            boolQuery.must(termQuery("state", state.trim()));
+        }
+
+        queryBuilder.withQuery(boolQuery);
+        queryBuilder.withSort(Sort.by(Sort.Direction.DESC, "timestamp"));
+        queryBuilder.withPageable(PageRequest.of(currentPage - 1, pageSize));
+
+        NativeSearchQuery query = queryBuilder.build();
+        SearchHits<Sign> searchHits = elasticsearchOperations.search(query, Sign.class);
+
+        List<Sign> resultList = new ArrayList<>();
+        for (var hit : searchHits.getSearchHits()) {
+            resultList.add(hit.getContent());
+        }
+
+        resultList = enrichSignRecords(resultList);
+
+        long totalHits = searchHits.getTotalHits();
+        int total = totalHits > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalHits;
+
+        return RESP.ok(resultList, currentPage, total);
+    }
+
+    private boolean isNotBlank(String str) {
+        return str != null && !str.trim().isEmpty();
+    }
+
+    private List<Sign> enrichSignRecords(List<Sign> signs) {
+        System.err.println("=== enrichSignRecords 开始 ===");
+        if (signs == null || signs.isEmpty()) {
+            System.err.println("签到记录为空，无需补充员工信息");
+            System.err.println("=== enrichSignRecords 结束 ===");
+            return signs;
+        }
+
+        System.err.println("开始补充 " + signs.size() + " 条签到记录的员工信息");
+        Map<Integer, Emp> empCache = new HashMap<>();
+
+        for (Sign sign : signs) {
+            try {
+                Emp emp = empCache.get(sign.getNumber());
+                if (emp == null) {
+                    System.err.println("查询员工工号 " + sign.getNumber() + " 的信息");
+                    emp = empDao.selectByEmpNumber(sign.getNumber());
+                    empCache.put(sign.getNumber(), emp);
+                    System.err.println("查询结果: " + (emp != null ? emp.getName() + "/" + emp.getDept_name() : "未找到"));
+                }
+                if (emp != null) {
+                    sign.setName(emp.getName());
+                    sign.setDept_name(emp.getDept_name());
+                    System.err.println("补充成功: number=" + sign.getNumber() + ", name=" + emp.getName() + ", dept_name=" + emp.getDept_name());
+                } else {
+                    sign.setName("未知员工");
+                    sign.setDept_name("未知部门");
+                    System.err.println("员工 " + sign.getNumber() + " 未找到，设置为未知");
+                }
+            } catch (Exception e) {
+                sign.setName("未知员工");
+                sign.setDept_name("未知部门");
+                System.err.println("补充员工 " + sign.getNumber() + " 信息失败: " + e.getMessage());
+                e.printStackTrace();
+            }
+        }
+        System.err.println("员工信息补充完成");
+        System.err.println("=== enrichSignRecords 结束 ===");
+        return signs;
     }
 }

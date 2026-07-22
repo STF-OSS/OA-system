@@ -50,4 +50,18 @@ public class SignController {
         return signService.getStatisticsChart();
     }
     
+    /**
+     * 按条件分页查询员工签到记录（早签）
+     */
+    @GetMapping("/search")
+    public RESP searchSignRecords(
+            @RequestParam(required = false) String date,
+            @RequestParam(required = false) Integer number,
+            @RequestParam(required = false) String deptName,
+            @RequestParam(required = false) String state,
+            @RequestParam(defaultValue = "1") Integer currentPage,
+            @RequestParam(defaultValue = "10") Integer pageSize) {
+        return signService.searchSignRecords(date, number, deptName, state, currentPage, pageSize);
+    }
+    
 }

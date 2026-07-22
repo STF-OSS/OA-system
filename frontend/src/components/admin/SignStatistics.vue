@@ -5,20 +5,20 @@
         <el-icon class="title-icon"><TrendCharts /></el-icon>
         近五日签到情况统计视图
       </h1>
-      <el-button 
-        @click="refreshChart" 
+      <el-button
+        @click="refreshChart"
         :loading="loading"
-        type="primary" 
+        type="primary"
         class="refresh-btn"
       >
         <el-icon><Refresh /></el-icon>
         刷新数据
       </el-button>
     </div>
-    
+
     <el-card class="chart-card" v-loading="loading" element-loading-text="正在加载图表数据...">
       <div id="main" ref="chartContainer" class="chart-container"></div>
-      
+
       <!-- 加载状态遮罩 -->
       <div v-if="loading" class="loading-overlay">
         <div class="loading-content">
@@ -26,7 +26,7 @@
           <p class="loading-text">正在获取统计数据...</p>
         </div>
       </div>
-      
+
       <!-- 空数据状态 -->
       <div v-if="!loading && hasError" class="empty-state">
         <el-icon class="empty-icon"><DocumentRemove /></el-icon>
@@ -52,7 +52,7 @@ let myChart: echarts.ECharts | null = null
 const initChart = () => {
   if (chartContainer.value) {
     myChart = echarts.init(chartContainer.value)
-    
+
     // 设置默认图表配置
     const defaultOption = {
       title: {
@@ -111,9 +111,9 @@ const initChart = () => {
         }
       ]
     }
-    
+
     myChart.setOption(defaultOption)
-    
+
     // 监听窗口大小变化
     window.addEventListener('resize', () => {
       myChart?.resize()
@@ -124,10 +124,10 @@ const initChart = () => {
 const loadChartData = async () => {
   loading.value = true
   hasError.value = false
-  
+
   try {
     const response = await axios.get('/api/v1/admin/attendance/statistics/chart')
-    
+
     if (response.data && response.data.data) {
       // 后端返回 RESP 对象，数据在 response.data.data 中
       const chartData = response.data.data
@@ -135,7 +135,7 @@ const loadChartData = async () => {
       const signedData = chartData.signedCount || []  // 已签到人数
       const unsignedData = chartData.unsignedCount || [] // 未签到人数
       const totalData = chartData.requiredSign || []   // 需签到总人数
-      
+
       // 检查数据是否有效
       if (dates.length === 0) {
         console.warn('日期数据为空')
@@ -143,7 +143,7 @@ const loadChartData = async () => {
         ElMessage.warning('暂无统计数据')
         return
       }
-      
+
       const option = {
         title: {
           text: '近五日签到图',
@@ -201,7 +201,7 @@ const loadChartData = async () => {
           }
         ]
       }
-      
+
       if (myChart) {
         myChart.setOption(option)
         console.log('图表已更新')
@@ -339,4 +339,4 @@ onMounted(async () => {
     transform: rotate(360deg);
   }
 }
-</style> 
+</style>
