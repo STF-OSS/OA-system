@@ -22,20 +22,7 @@
           style="width: 150px;"
         />
       </el-form-item>
-      <el-form-item label="部门">
-        <el-select
-          v-model="searchForm.deptName"
-          placeholder="选择部门"
-          style="width: 150px;"
-        >
-          <el-option
-            v-for="dept in deptOptions"
-            :key="dept.dept_id"
-            :label="dept.dept_name"
-            :value="dept.dept_name"
-          />
-        </el-select>
-      </el-form-item>
+      
       <el-form-item label="签到状态">
         <el-select
           v-model="searchForm.state"
@@ -285,9 +272,6 @@ const selectByPage = async () => {
       }
       if (searchForm.number) {
         params.number = searchForm.number
-      }
-      if (searchForm.deptName) {
-        params.deptName = searchForm.deptName
       }
       if (searchForm.state) {
         params.state = searchForm.state

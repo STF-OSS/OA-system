@@ -3,6 +3,7 @@ package com.oa7.service.Impl;
 import com.oa7.dao.EmpDao;
 import com.oa7.pojo.Emp;
 import com.oa7.pojo.Sign;
+import java.util.stream.Collectors;
 import com.oa7.repository.SignElasticsearchRepository;
 import com.oa7.service.LeaveApplyService;
 import com.oa7.service.SignService;
@@ -237,9 +238,6 @@ public class SignServiceElasticsearchImpl implements SignService {
 
     @Override
     public RESP searchSignRecords(String date, Integer number, String deptName, String state, int currentPage, int pageSize) {
-        System.err.println("=== searchSignRecords 开始 ===");
-        System.err.println("参数: date=" + date + ", number=" + number + ", deptName=" + deptName + ", state=" + state);
-        
         NativeSearchQueryBuilder queryBuilder = new NativeSearchQueryBuilder();
 
         BoolQueryBuilder boolQuery = new BoolQueryBuilder();
@@ -254,10 +252,6 @@ public class SignServiceElasticsearchImpl implements SignService {
             boolQuery.must(termQuery("number", number));
         }
 
-        if (isNotBlank(deptName)) {
-            boolQuery.must(matchQuery("dept_name", deptName.trim()));
-        }
-
         if (isNotBlank(state)) {
             boolQuery.must(termQuery("state", state.trim()));
         }
@@ -269,27 +263,16 @@ public class SignServiceElasticsearchImpl implements SignService {
         NativeSearchQuery query = queryBuilder.build();
         SearchHits<Sign> searchHits = elasticsearchOperations.search(query, Sign.class);
 
-        System.err.println("ES查询完成，总命中数=" + searchHits.getTotalHits());
-
         List<Sign> resultList = new ArrayList<>();
         for (var hit : searchHits.getSearchHits()) {
-            Sign sign = hit.getContent();
-            System.err.println("ES原始记录: number=" + sign.getNumber() + ", name=" + sign.getName() + ", dept_name=" + sign.getDept_name() + ", state=" + sign.getState());
-            resultList.add(sign);
+            resultList.add(hit.getContent());
         }
 
-        System.err.println("调用 enrichSignRecords，记录数=" + resultList.size());
         resultList = enrichSignRecords(resultList);
-
-        System.err.println("enrichSignRecords 完成");
-        for (Sign sign : resultList) {
-            System.err.println("处理后记录: number=" + sign.getNumber() + ", name=" + sign.getName() + ", dept_name=" + sign.getDept_name());
-        }
 
         long totalHits = searchHits.getTotalHits();
         int total = totalHits > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) totalHits;
 
-        System.err.println("=== searchSignRecords 结束 ===");
         return RESP.ok(resultList, currentPage, total);
     }
 
