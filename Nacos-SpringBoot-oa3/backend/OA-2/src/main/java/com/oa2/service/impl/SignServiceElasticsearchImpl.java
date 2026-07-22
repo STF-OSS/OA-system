@@ -65,8 +65,8 @@ public class SignServiceElasticsearchImpl implements SignService {
                         if (list.isEmpty()) {
                             existingRecords = signRepository.findByNumberAndDateOnly(emp.getNumber(), today);
                             if (existingRecords.isEmpty()) {
-                                Sign morningSign = createSignRecord(emp.getNumber(), DU.getNowAM(), "未签到", "a",emp.getName(),emp.getDept_name());
-                                Sign afternoonSign = createSignRecord(emp.getNumber(), DU.getNowPM(), "未签到", "p",emp.getName(),emp.getDept_name());
+                                Sign morningSign = createSignRecord(emp.getNumber(), DU.getNowAM(), "未签到", "a");
+                                Sign afternoonSign = createSignRecord(emp.getNumber(), DU.getNowPM(), "未签到", "p");
                                 
                                 saveSignRecordToBoth(morningSign);
                                 saveSignRecordToBoth(afternoonSign);
@@ -243,15 +243,13 @@ public class SignServiceElasticsearchImpl implements SignService {
     /**
      * 创建签到记录
      */
-    private Sign createSignRecord(int empNumber, String signDate, String state, String type,String name,String dept_name) {
+    private Sign createSignRecord(int empNumber, String signDate, String state, String type) {
         Sign sign = new Sign();
         sign.setId(UUID.randomUUID().toString());
         sign.setSignDate(signDate);
         sign.setNumber(empNumber);
         sign.setState(state);
         sign.setType(type);
-        sign.setName(name);
-        sign.setDept_name(dept_name);
         sign.setTimestamp(System.currentTimeMillis());
         sign.setDateOnly(dateFormat.format(new Date()));
         sign.setTag(0);
