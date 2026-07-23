@@ -94,11 +94,7 @@ const router = createRouter({
           name: 'KbManage',
           component: () => import('../components/admin/KbManage.vue')
         },
-        {
-          path: 'signed-list',
-          name: 'SignedList',
-          component: () => import('../components/admin/SignedList.vue')
-        },
+
         {
           path: 'unsigned-list',
           name: 'UnsignedList',
