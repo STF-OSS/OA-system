@@ -50,6 +50,10 @@
               <el-icon><ChatDotRound /></el-icon>
               <span>知识库管理</span>
             </el-menu-item>
+            <el-menu-item index="/admin-home/notice-manage">
+              <el-icon><Bell /></el-icon>
+              <span>公告管理</span>
+            </el-menu-item>
             <el-menu-item index="/admin-home/leave-approval">
               <el-icon><Calendar /></el-icon>
               <span>请假审批</span>
@@ -78,7 +82,8 @@ import {
   Clock, 
   PieChart,
   ChatDotRound,
-  Calendar
+  Calendar,
+  Bell
 } from '@element-plus/icons-vue'
 import axios from 'axios'
 

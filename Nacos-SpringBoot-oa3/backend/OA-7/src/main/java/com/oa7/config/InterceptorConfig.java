@@ -28,6 +28,7 @@ public class InterceptorConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/auth/login")     // 管理员登录接口
                 .excludePathPatterns("/auth/register")  // 管理员注册接口
                 .excludePathPatterns("/auth/logout")    // 管理员退出登录接口
+                .excludePathPatterns("/notices/emp/**") // 员工公告查询接口（不需要登录）
                 .excludePathPatterns("/static/**");
     }
 

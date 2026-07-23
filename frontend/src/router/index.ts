@@ -94,6 +94,11 @@ const router = createRouter({
           name: 'KbManage',
           component: () => import('../components/admin/KbManage.vue')
         },
+        {
+          path: 'notice-manage',
+          name: 'NoticeManage',
+          component: () => import('../components/admin/NoticeManage.vue')
+        },
 
         {
           path: 'unsigned-list',

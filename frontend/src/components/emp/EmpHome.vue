@@ -55,6 +55,42 @@
         </el-main>
       </el-container>
     </el-container>
+
+    <el-dialog
+      v-model="noticeDialogVisible"
+      :title="`新公告 (${unreadNotices.length})`"
+      width="600px"
+      :close-on-click-modal="false"
+    >
+      <div v-if="unreadNotices.length > 0" class="notice-list">
+        <el-timeline>
+          <el-timeline-item
+            v-for="(notice, index) in unreadNotices"
+            :key="notice.id"
+            :type="getNoticeType(notice.type)"
+            :icon="Bell"
+          >
+            <div class="notice-item">
+              <div class="notice-header">
+                <span class="notice-title">{{ notice.title }}</span>
+                <el-tag :type="getNoticeTagType(notice.type)" size="small">
+                  {{ getNoticeLabel(notice.type) }}
+                </el-tag>
+              </div>
+              <p class="notice-content">{{ notice.content }}</p>
+              <span class="notice-time">{{ formatTime(notice.publishTime) }}</span>
+            </div>
+          </el-timeline-item>
+        </el-timeline>
+      </div>
+      <div v-else class="empty-notice">
+        <el-icon class="empty-icon"><Bell /></el-icon>
+        <p>暂无新公告</p>
+      </div>
+      <template #footer>
+        <el-button type="primary" @click="closeNoticeDialog">我知道了</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -62,18 +98,83 @@
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { User, Clock, Document, Lock, Service, Calendar } from '@element-plus/icons-vue'
+import { User, Clock, Document, Lock, Service, Calendar, Bell } from '@element-plus/icons-vue'
 import axios from 'axios'
 
 const router = useRouter()
 const userInfo = ref<any>({})
 const empName = ref<string>('')
 
+const noticeDialogVisible = ref(false)
+const unreadNotices = ref<any[]>([])
+
+const getNoticeType = (type: string) => {
+  const types: Record<string, string> = {
+    normal: '',
+    important: 'warning',
+    urgent: 'danger'
+  }
+  return types[type] || ''
+}
+
+const getNoticeTagType = (type: string) => {
+  const types: Record<string, string> = {
+    normal: '',
+    important: 'warning',
+    urgent: 'danger'
+  }
+  return types[type] || ''
+}
+
+const getNoticeLabel = (type: string) => {
+  const labels: Record<string, string> = {
+    normal: '普通',
+    important: '重要',
+    urgent: '紧急'
+  }
+  return labels[type] || type
+}
+
+const formatTime = (time: string) => {
+  if (!time) return ''
+  try {
+    return new Date(time).toLocaleString('zh-CN')
+  } catch {
+    return time
+  }
+}
+
+const loadUnreadNotices = async () => {
+  try {
+    const response = await axios.get('/api/v1/employee/notices/unread')
+    if (response.data && response.data.data) {
+      unreadNotices.value = response.data.data
+      if (unreadNotices.value.length > 0) {
+        noticeDialogVisible.value = true
+      }
+    }
+  } catch (error) {
+    console.error('获取未读公告失败:', error)
+  }
+}
+
+const closeNoticeDialog = async () => {
+  noticeDialogVisible.value = false
+  for (const notice of unreadNotices.value) {
+    try {
+      await axios.post(`/api/v1/employee/notices/${notice.id}/read`)
+    } catch (error) {
+      console.error('标记已读失败:', error)
+    }
+  }
+}
+
 onMounted(async () => {
   try {
     const response = await axios.get('/api/v1/employee/profile')
     if (response.data && response.data.data) {
       userInfo.value = response.data.data
+      await loadUnreadNotices()
     }
   } catch (error) {
     console.error('获取员工信息失败:', error)
@@ -184,5 +285,53 @@ const getEmpName = async () => {
   padding: 20px;
   height: 100%;
   overflow-y: auto;
+}
+
+.notice-list {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.notice-item {
+  margin-bottom: 20px;
+  padding: 15px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.notice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.notice-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.notice-content {
+  font-size: 14px;
+  color: #606266;
+  line-height: 1.6;
+  margin: 0 0 10px 0;
+}
+
+.notice-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+.empty-notice {
+  text-align: center;
+  padding: 40px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  color: #C0C4CC;
+  margin-bottom: 16px;
 }
 </style> 

@@ -51,6 +51,11 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+        
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+        </dependency>
 
         <!-- 引入mybatis的 pagehelper 分页插件（版本由父 POM 统一管理） -->
         <dependency>
