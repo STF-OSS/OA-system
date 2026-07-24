@@ -24,10 +24,24 @@ public class CacheServiceImpl implements CacheService {
 
     @Override
     public List<Department> getDeptCache() {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            String json = jedis.get(DEPT_CACHE_KEY);
-            if (json != null && !json.isEmpty()) {
-                return JSON.parseArray(json, Department.class);
+        Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                String json = jedis.get(DEPT_CACHE_KEY);
+                if (json != null && !json.isEmpty()) {
+                    return JSON.parseArray(json, Department.class);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 获取部门缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
             }
         }
         return null;
@@ -35,25 +49,67 @@ public class CacheServiceImpl implements CacheService {
 
     @Override
     public void setDeptCache(List<Department> deptList) {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            String json = JSON.toJSONString(deptList);
-            jedis.set(DEPT_CACHE_KEY, json);
+         Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                String json = JSON.toJSONString(deptList);
+                jedis.set(DEPT_CACHE_KEY, json);
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 设置部门缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
+            }
         }
     }
 
     @Override
     public void clearDeptCache() {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            jedis.del(DEPT_CACHE_KEY);
+        Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                jedis.del(DEPT_CACHE_KEY);
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 清除部门缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
+            }
         }
     }
 
     @Override
     public List<Duty> getDutyCache() {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            String json = jedis.get(DUTY_CACHE_KEY);
-            if (json != null && !json.isEmpty()) {
-                return JSON.parseArray(json, Duty.class);
+        Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                String json = jedis.get(DUTY_CACHE_KEY);
+                if (json != null && !json.isEmpty()) {
+                    return JSON.parseArray(json, Duty.class);
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 获取职务缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
             }
         }
         return null;
@@ -61,16 +117,44 @@ public class CacheServiceImpl implements CacheService {
 
     @Override
     public void setDutyCache(List<Duty> dutyList) {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            String json = JSON.toJSONString(dutyList);
-            jedis.set(DUTY_CACHE_KEY, json);
+        Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                String json = JSON.toJSONString(dutyList);
+                jedis.set(DUTY_CACHE_KEY, json);
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 设置职务缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
+            }
         }
     }
 
     @Override
     public void clearDutyCache() {
-        try (Jedis jedis = jediPoolUtil.getJedis()) {
-            jedis.del(DUTY_CACHE_KEY);
+        Jedis jedis = null;
+        try {
+            jedis = jediPoolUtil.getJedis();
+            if (jedis != null) {
+                jedis.del(DUTY_CACHE_KEY);
+            }
+        } catch (Exception e) {
+            System.err.println("CacheServiceImpl: 清除职务缓存失败 - " + e.getMessage());
+        } finally {
+            if (jedis != null) {
+                try {
+                    jedis.close();
+                } catch (Exception e) {
+                    System.err.println("CacheServiceImpl: 关闭Redis连接失败 - " + e.getMessage());
+                }
+            }
         }
     }
 }

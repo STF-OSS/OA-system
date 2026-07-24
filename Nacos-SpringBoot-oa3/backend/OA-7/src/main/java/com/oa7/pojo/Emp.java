@@ -12,9 +12,9 @@ public class Emp {
     private String pwd;
     private String birthday;
     private String address;
-    private int  dept_id;
-    private int duty_id;
-    private String dept_name;
-    private String duty_name;
+    private int deptId;
+    private int dutyId;
+    private String deptName;
+    private String dutyName;
 
 }

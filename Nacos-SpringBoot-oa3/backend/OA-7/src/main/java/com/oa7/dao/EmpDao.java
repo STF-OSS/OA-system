@@ -44,7 +44,7 @@ public interface EmpDao {
     int countUser();
 
     //更新员工信息
-    @Update("update day.emp set name=#{name} ,birthday=#{birthday} ,address=#{address} ,dept_id=#{dept_id} ,duty_id=#{duty_id} where number=#{number} ")
+    @Update("update day.emp set name=#{name} ,birthday=#{birthday} ,address=#{address} ,dept_id=#{deptId} ,duty_id=#{dutyId} where number=#{number} ")
     int updateEmp(Emp emp);
 
     //删除员工信息
@@ -56,7 +56,7 @@ public interface EmpDao {
     int deleteEmpSignByNumber(Emp emp);
 
     //添加员工
-    @Insert("insert into day.emp (name, birthday, address, dept_id, duty_id) VALUES (#{name} ,#{birthday} ,#{address} ,#{dept_id} ,#{duty_id}  )")
+    @Insert("insert into day.emp (name, birthday, address, dept_id, duty_id) VALUES (#{name} ,#{birthday} ,#{address} ,#{deptId} ,#{dutyId}  )")
     int addEmp(Emp emp);
 
     //查询部门列表
@@ -70,7 +70,7 @@ public interface EmpDao {
 
 
     //更新职务信息
-    @Update("update day.emp set dept_id=#{dept_id} ,duty_id=#{duty_id}  where number=#{number} ")
+    @Update("update day.emp set dept_id=#{deptId} ,duty_id=#{dutyId}  where number=#{number} ")
     int updateDD(Emp emp);
 
     //获取每个员工的编号

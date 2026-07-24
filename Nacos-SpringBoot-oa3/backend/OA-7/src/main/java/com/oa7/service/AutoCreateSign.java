@@ -88,7 +88,7 @@ public class AutoCreateSign {
         
         if (emp != null) {
             sign.setName(emp.getName());
-            sign.setDept_name(emp.getDept_name());
+            sign.setDept_name(emp.getDeptName());
         } else {
             sign.setName("未知员工");
             sign.setDept_name("未知部门");

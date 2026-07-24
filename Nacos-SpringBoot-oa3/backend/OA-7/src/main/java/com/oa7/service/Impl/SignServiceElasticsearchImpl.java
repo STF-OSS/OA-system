@@ -298,12 +298,12 @@ public class SignServiceElasticsearchImpl implements SignService {
                     System.err.println("查询员工工号 " + sign.getNumber() + " 的信息");
                     emp = empDao.selectByEmpNumber(sign.getNumber());
                     empCache.put(sign.getNumber(), emp);
-                    System.err.println("查询结果: " + (emp != null ? emp.getName() + "/" + emp.getDept_name() : "未找到"));
+                    System.err.println("查询结果: " + (emp != null ? emp.getName() + "/" + emp.getDeptName() : "未找到"));
                 }
                 if (emp != null) {
                     sign.setName(emp.getName());
-                    sign.setDept_name(emp.getDept_name());
-                    System.err.println("补充成功: number=" + sign.getNumber() + ", name=" + emp.getName() + ", dept_name=" + emp.getDept_name());
+                    sign.setDept_name(emp.getDeptName());
+                    System.err.println("补充成功: number=" + sign.getNumber() + ", name=" + emp.getName() + ", dept_name=" + emp.getDeptName());
                 } else {
                     sign.setName("未知员工");
                     sign.setDept_name("未知部门");

@@ -10,7 +10,7 @@ import lombok.Data;
  */
 @Data
 public class Department {
-    private int dept_id;
-    private String dept_name;
-    private int dept_num;
+    private int deptId;
+    private String deptName;
+    private int deptNum;
 }

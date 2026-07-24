@@ -40,7 +40,7 @@ public class DeptController {
      */
     @PutMapping("/{dept_id}")
     public RESP updateDept(@PathVariable Integer dept_id, @RequestBody Department department) {
-        department.setDept_id(dept_id);
+        department.setDeptId(dept_id);
         return deptService.updateDept(department);
     }
 }

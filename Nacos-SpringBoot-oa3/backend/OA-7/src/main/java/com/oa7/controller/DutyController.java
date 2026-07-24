@@ -40,7 +40,7 @@ public class DutyController {
      */
     @PutMapping("/{duty_id}")
     public RESP updateDuty(@PathVariable Integer duty_id, @RequestBody Duty duty) {
-        duty.setDuty_id(duty_id);
+        duty.setDutyId(duty_id);
         return dutyService.updateDuty(duty);
     }
 }

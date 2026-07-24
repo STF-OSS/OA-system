@@ -35,14 +35,14 @@ public interface DutyDao {
     int countDuty();
 
     //更新职务名称
-    @Update("update day.duty set duty_name=#{duty_name}  where duty_id=#{duty_id}  ")
+    @Update("update day.duty set duty_name=#{dutyName}  where duty_id=#{dutyId}  ")
     int updateDutyNameById(Duty duty);
 
     //通过名称查询职务
-    @Select("select * from day.duty where duty_name=#{duty_name}  ")
+    @Select("select * from day.duty where duty_name=#{dutyName}  ")
     Duty selectByName(Duty duty);
 
     //添加职务
-    @Insert("insert into day.duty(duty_name) values (#{duty_name}  )")
+    @Insert("insert into day.duty(duty_name) values (#{dutyName}  )")
     int addDuty(Duty duty);
 }

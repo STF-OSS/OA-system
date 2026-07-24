@@ -37,14 +37,14 @@ public interface DeptDao {
     int countDept();
 
     //更新部门信息
-    @Update("update day.department set dept_name=#{dept_name} where dept_id=#{dept_id} ")
+    @Update("update day.department set dept_name=#{deptName} where dept_id=#{deptId} ")
     int updateDeptNameById(Department department);
 
     //通过部门名字查询部门
-    @Select("select * from day.department where dept_name=#{dept_name} ")
+    @Select("select * from day.department where dept_name=#{deptName} ")
     Department selectByName(Department department);
 
     //添加新的部门
-    @Insert("insert into day.department(dept_name) values (#{dept_name} )")
+    @Insert("insert into day.department(dept_name) values (#{deptName} )")
     int addDept(Department department);
 }

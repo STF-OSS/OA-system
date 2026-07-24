@@ -60,11 +60,12 @@ public class JediPoolUtil {
     /**
      * 获取连接⽅法
      */
-    public  Jedis getJedis() {
-        if (jedis == null) {
-            // 获取连接
-            jedis = getInstance().getResource();
+    public Jedis getJedis() {
+        try {
+            return getInstance().getResource();
+        } catch (Exception e) {
+            System.err.println("JediPoolUtil: 获取Redis连接失败 - " + e.getMessage());
+            return null;
         }
-        return jedis;
     }
 }
