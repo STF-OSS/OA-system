@@ -8,22 +8,22 @@
     </div>
 
     <!-- 数据展现表格 -->
-    <el-table :data="tableData" v-loading="loading">
+    <el-table :data="tableData" v-loading="loading" border>
       <el-table-column 
         label="部门序号" 
-        prop="dept_id" 
+        prop="deptId" 
         min-width="130" 
         align="center" 
       />
       <el-table-column 
         label="部门名" 
-        prop="dept_name" 
+        prop="deptName" 
         min-width="150" 
         align="center" 
       />
       <el-table-column 
         label="部门人数" 
-        prop="dept_num" 
+        prop="deptNum" 
         min-width="130" 
         align="center" 
       />
@@ -83,11 +83,11 @@
         ref="editFormRef" 
         label-width="100px"
       >
-        <el-form-item label="部门序号" prop="dept_id">
-          <el-input :disabled="true" v-model="editFormData.dept_id" />
+        <el-form-item label="部门序号" prop="deptId">
+          <el-input :disabled="true" v-model="editFormData.deptId" />
         </el-form-item>
-        <el-form-item label="部门名" prop="dept_name">
-          <el-input v-model="editFormData.dept_name" />
+        <el-form-item label="部门名" prop="deptName">
+          <el-input v-model="editFormData.deptName" />
         </el-form-item>
       </el-form>
       
@@ -121,8 +121,8 @@ const formData = reactive({
 })
 
 const editFormData = reactive({
-  dept_id: '',
-  dept_name: ''
+  deptId: '',
+  deptName: ''
 })
 
 const pagination = reactive({
@@ -132,10 +132,10 @@ const pagination = reactive({
 })
 
 const rules = {
-  dept_id: [
+  deptId: [
     { required: true, message: '请输入部门序号', trigger: 'blur' }
   ],
-  dept_name: [
+  deptName: [
     { required: true, message: '请输入部门名', trigger: 'blur' }
   ]
 }
@@ -150,10 +150,13 @@ const selectAllDeptAndNum = async () => {
       }
     })
     
+    console.log('部门列表响应:', response.data)
+    
     if (response.data && response.data.data) {
       tableData.value = response.data.data || []
       pagination.total = response.data.total || 0
       pagination.currentPage = response.data.pageNum || pagination.currentPage
+      console.log('部门数据:', tableData.value)
     } else {
       ElMessage.error('获取部门列表失败')
     }
@@ -221,8 +224,8 @@ const addDept = async () => {
 const showEditDept = (row: any) => {
   dialogVisible.edit = true
   Object.assign(editFormData, {
-    dept_id: row.dept_id,
-    dept_name: row.dept_name
+    deptId: row.deptId,
+    deptName: row.deptName
   })
 }
 
@@ -235,9 +238,9 @@ const updateDept = async () => {
     
     updating.value = true
     const deptData = {
-      dept_name: editFormData.dept_name
+      dept_name: editFormData.deptName
     }
-    const response = await axios.put(`/api/v1/admin/departments/${editFormData.dept_id}`, deptData, {
+    const response = await axios.put(`/api/v1/admin/departments/${editFormData.deptId}`, deptData, {
       params: {
         currentPage: pagination.currentPage,
         pageSize: pagination.pageSize
@@ -271,8 +274,8 @@ const resetForm = (formName: string) => {
     addFormRef.value?.resetFields()
   } else if (formName === 'editForm') {
     Object.assign(editFormData, {
-      dept_id: '',
-      dept_name: ''
+      deptId: '',
+      deptName: ''
     })
     editFormRef.value?.resetFields()
   }

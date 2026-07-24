@@ -29,8 +29,8 @@
         <el-table-column align="center" label="姓名" min-width="120" prop="name" />
         <el-table-column align="center" label="生日" min-width="140" prop="birthday" />
         <el-table-column align="center" label="地址" min-width="150" prop="address" />
-        <el-table-column align="center" label="所属部门" min-width="140" prop="dept_name" />
-        <el-table-column align="center" label="职务" min-width="140" prop="duty_name" />
+        <el-table-column align="center" label="所属部门" min-width="140" prop="deptName" />
+        <el-table-column align="center" label="职务" min-width="140" prop="dutyName" />
         <el-table-column align="center" label="操作" min-width="180">
           <template #default="{ row }">
             <el-button @click="showEditEmp(row)" type="warning">编辑</el-button>
@@ -77,9 +77,9 @@
         <el-form-item label="所属部门" prop="dept_id">
           <el-select placeholder="---请选择--" style="width: 100%" v-model="formData.dept_id">
             <el-option
-              :key="item.dept_id"
-              :label="item.dept_name"
-              :value="item.dept_id"
+              :key="item.deptId"
+              :label="item.deptName"
+              :value="item.deptId"
               v-for="item in deptData"
             />
           </el-select>
@@ -87,9 +87,9 @@
         <el-form-item label="员工职务" prop="duty_id">
           <el-select placeholder="---请选择--" style="width: 100%" v-model="formData.duty_id">
             <el-option
-              :key="item.duty_id"
-              :label="item.duty_name"
-              :value="item.duty_id"
+              :key="item.dutyId"
+              :label="item.dutyName"
+              :value="item.dutyId"
               v-for="item in dutyData"
             />
           </el-select>
@@ -130,9 +130,9 @@
         <el-form-item label="所属部门" prop="dept_id">
           <el-select placeholder="---请选择--" style="width: 100%" v-model="editFormData.dept_id">
             <el-option
-              :key="item.dept_id"
-              :label="item.dept_name"
-              :value="item.dept_id"
+              :key="item.deptId"
+              :label="item.deptName"
+              :value="item.deptId"
               v-for="item in deptData"
             />
           </el-select>
@@ -140,9 +140,9 @@
         <el-form-item label="员工职务" prop="duty_id">
           <el-select placeholder="---请选择--" style="width: 100%" v-model="editFormData.duty_id">
             <el-option
-              :key="item.duty_id"
-              :label="item.duty_name"
-              :value="item.duty_id"
+              :key="item.dutyId"
+              :label="item.dutyName"
+              :value="item.dutyId"
               v-for="item in dutyData"
             />
           </el-select>
@@ -327,8 +327,8 @@ const addEmp = async () => {
       name: formData.name,
       birthday: formData.birthday,
       address: formData.address,
-      dept_id: formData.dept_id,
-      duty_id: formData.duty_id
+      deptId: formData.dept_id,
+      dutyId: formData.duty_id
     }
     const response = await axios.post('/api/v1/admin/employees', empData, {
       headers: {
@@ -366,10 +366,10 @@ const showEditEmp = async (row: any) => {
       name: row.name,
       birthday: row.birthday,
       address: row.address,
-      dept_id: row.dept_id,
-      duty_id: row.duty_id,
-      dept_name: row.dept_name,
-      duty_name: row.duty_name
+      dept_id: row.deptId,
+      duty_id: row.dutyId,
+      dept_name: row.deptName,
+      duty_name: row.dutyName
     })
     
     dialogVisible.edit = true
@@ -391,8 +391,8 @@ const updateEmp = async () => {
       name: editFormData.name,
       birthday: editFormData.birthday,
       address: editFormData.address,
-      dept_id: editFormData.dept_id,
-      duty_id: editFormData.duty_id
+      deptId: editFormData.dept_id,
+      dutyId: editFormData.duty_id
     }
     const response = await axios.put(`/api/v1/admin/employees/${editFormData.number}`, empData, {
       params: {

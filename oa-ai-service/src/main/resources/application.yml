@@ -42,7 +42,7 @@ spring:
 # AI 助手业务配置
 ai:
   assistant:
-    # 向量库模式：memory（内存模式，无需 Redis Stack，推荐本地开发）/ redis（Redis Stack 持久化）
+    # 向量库模式：memory（内存模式，推荐本地开发）/ redis（Redis Stack 持久化）
     vector-mode: memory
     # 公司知识文档（classpath 相对路径），启动时切块灌入向量库
     knowledge-path: knowledge/company.md

@@ -11,19 +11,19 @@
     <el-table :data="tableData" v-loading="loading">
       <el-table-column 
         label="职务序号" 
-        prop="duty_id" 
+        prop="dutyId" 
         min-width="130" 
         align="center" 
       />
       <el-table-column 
         label="职务名" 
-        prop="duty_name" 
+        prop="dutyName" 
         min-width="150" 
         align="center" 
       />
       <el-table-column 
         label="职务人数" 
-        prop="duty_num" 
+        prop="dutyNum" 
         min-width="130" 
         align="center" 
       />
@@ -83,11 +83,11 @@
         ref="editFormRef" 
         label-width="100px"
       >
-        <el-form-item label="职务序号" prop="duty_id">
-          <el-input :disabled="true" v-model="editFormData.duty_id" />
+        <el-form-item label="职务序号" prop="dutyId">
+          <el-input :disabled="true" v-model="editFormData.dutyId" />
         </el-form-item>
-        <el-form-item label="职务名" prop="duty_name">
-          <el-input v-model="editFormData.duty_name" />
+        <el-form-item label="职务名" prop="dutyName">
+          <el-input v-model="editFormData.dutyName" />
         </el-form-item>
       </el-form>
       
@@ -121,8 +121,8 @@ const formData = reactive({
 })
 
 const editFormData = reactive({
-  duty_id: '',
-  duty_name: ''
+  dutyId: '',
+  dutyName: ''
 })
 
 const pagination = reactive({
@@ -132,10 +132,10 @@ const pagination = reactive({
 })
 
 const rules = {
-  duty_id: [
+  dutyId: [
     { required: true, message: '请输入职务序号', trigger: 'blur' }
   ],
-  duty_name: [
+  dutyName: [
     { required: true, message: '请输入职务名', trigger: 'blur' }
   ]
 }
@@ -143,10 +143,20 @@ const rules = {
 const selectAllDutyAndNum = async () => {
   loading.value = true
   try {
-    const response = await axios.get('/api/v1/admin/duties')
+    const response = await axios.get('/api/v1/admin/duties', {
+      params: {
+        currentPage: pagination.currentPage,
+        pageSize: pagination.pageSize
+      }
+    })
+    
+    console.log('职务列表响应:', response.data)
     
     if (response.data && response.data.data) {
       tableData.value = response.data.data || []
+      pagination.total = response.data.total || 0
+      pagination.currentPage = response.data.pageNum || pagination.currentPage
+      console.log('职务数据:', tableData.value)
     } else {
       ElMessage.error('获取职务列表失败')
     }
@@ -200,17 +210,17 @@ const addDuty = async () => {
 const showEditDuty = (row: any) => {
   dialogVisible.edit = true
   Object.assign(editFormData, {
-    duty_id: row.duty_id,
-    duty_name: row.duty_name
+    dutyId: row.dutyId,
+    dutyName: row.dutyName
   })
 }
 
 const updateDuty = async () => {
   try {
     const dutyData = {
-      duty_name: editFormData.duty_name
+      duty_name: editFormData.dutyName
     }
-    const response = await axios.put(`/api/v1/admin/duties/${editFormData.duty_id}`, dutyData, {
+    const response = await axios.put(`/api/v1/admin/duties/${editFormData.dutyId}`, dutyData, {
       headers: {
         'Content-Type': 'application/json'
       }
@@ -236,8 +246,8 @@ const resetForm = (formName: string) => {
     addFormRef.value?.resetFields()
   } else if (formName === 'editForm') {
     Object.assign(editFormData, {
-      duty_id: '',
-      duty_name: ''
+      dutyId: '',
+      dutyName: ''
     })
     editFormRef.value?.resetFields()
   }
